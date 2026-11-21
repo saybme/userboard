@@ -1,0 +1,19 @@
+{% if unused_form_inputs|length %}
+<div class="mb-5 rounded-lg border-l-4 border-red-500 bg-red-50 p-4 text-sm">
+    <p class="font-bold text-red-700">В админке есть поля, которые не подключены в шаблоне формы</p>
+    <p class="mt-1 text-red-600/90 text-xs">
+        Форма ID: <code class="font-semibold">{{ form_id }}</code>
+        · шаблон <code>cabinetforms/form_{{ form_id }}.htm</code>
+    </p>
+    <p class="mt-1 text-red-600/90 text-xs">У этих полей есть проверки в админке, но на странице их нет — ошибки валидации не отобразятся рядом с полями.</p>
+    <ul class="mt-3 space-y-1 text-red-800">
+        {% for input in unused_form_inputs %}
+            <li>
+                <span class="font-semibold">{{ input.title ?: 'Без названия' }}</span>
+                {% if input.is_required %}<span class="text-red-600">*</span>{% endif %}
+                <code class="ml-1 text-[0.7rem] text-red-500/80">{{ input.code }}</code>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

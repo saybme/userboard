@@ -168,13 +168,15 @@ class Cabinet extends \Cms\Classes\ComponentBase
         //var_dump($tpl);
 
         // Страница форма
+        $unusedFormInputs = [];
         if($page->form){
             $tpl = 'cabinetforms/form_' . $page->form->id;
             $inputs = $page->form->inputs;
             $options['form'] = $page->form;
             $arr = CabinetClass::getFormOptions($inputs);
             $options = array_merge($options, $arr);
-
+            $unusedFormInputs = CabinetClass::getUnusedFormInputs($page->form, $tpl);
+            $options['unused_form_inputs'] = $unusedFormInputs;
         }
 
         $options['user'] = $user;
@@ -193,7 +195,15 @@ class Cabinet extends \Cms\Classes\ComponentBase
 
         //var_dump($tpl);
 
-        $options['content'] = $this->renderPartial($tpl, $options);
+        $formHtml = $this->renderPartial($tpl, $options);
+        // Предупреждение о полях из админки, которых нет в шаблоне (менеджер или debug)
+        if ($unusedFormInputs && ($user->isManager() || (bool) config('app.debug'))) {
+            $formHtml = $this->renderPartial('cabinetforms/unused-inputs', [
+                'unused_form_inputs' => $unusedFormInputs,
+                'form_id' => $page->form->id ?? null,
+            ]) . $formHtml;
+        }
+        $options['content'] = $formHtml;
 
 
 

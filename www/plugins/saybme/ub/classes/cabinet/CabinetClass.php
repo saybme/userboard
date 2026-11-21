@@ -1,6 +1,7 @@
 <?php namespace Saybme\Ub\Classes\Cabinet;
 
 use Saybme\Ub\Models\Prpage;
+use Cms\Classes\Theme;
 use Log;
 
 class CabinetClass {    
@@ -25,6 +26,46 @@ class CabinetClass {
         }
 
         return $rows;
+    }
+
+    /**
+     * Поля формы из админки, которых нет в Twig-шаблоне (не выводятся / не валидируются в UI).
+     *
+     * @param object|null $form Ubform
+     * @param string $tpl partial path, e.g. cabinetforms/form_9
+     * @return list<object>
+     */
+    public static function getUnusedFormInputs($form, string $tpl): array
+    {
+        if (!$form || empty($form->inputs)) {
+            return [];
+        }
+
+        $theme = Theme::getActiveTheme();
+        if (!$theme) {
+            return [];
+        }
+
+        $path = $theme->getPath() . '/partials/' . $tpl . '.htm';
+        $html = is_file($path) ? (string) file_get_contents($path) : '';
+        preg_match_all('/\b((?:ub|in_)[a-f0-9]{32})\b/i', $html, $m);
+        $used = array_fill_keys(array_map('strtolower', $m[1] ?? []), true);
+
+        $unused = [];
+        foreach ($form->inputs as $input) {
+            // только поля с валидацией (как в AppClass::validForm)
+            $hasRules = (bool) $input->is_required || trim((string) ($input->app_rules ?? '')) !== '';
+            if (!$hasRules) {
+                continue;
+            }
+            $code = strtolower((string) $input->code);
+            if ($code === '' || ($html !== '' && isset($used[$code]))) {
+                continue;
+            }
+            $unused[] = $input;
+        }
+
+        return $unused;
     }
 
 }

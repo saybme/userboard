@@ -694,7 +694,17 @@ class AuthClass {
 
         // Данын формы
         $data = is_array($page->data) ? $page->data : [];
-        unset($data['form'], $data['page_id'], $data['check_politic'], $data['redirect'], $data['mode']);
+        // prices/price выводятся отдельно блоком оплаты на странице заявки
+        unset(
+            $data['form'],
+            $data['page_id'],
+            $data['check_politic'],
+            $data['check_gos'],
+            $data['redirect'],
+            $data['mode'],
+            $data['prices'],
+            $data['price']
+        );
 
         $rows = array();
         $labels = [
