@@ -16,6 +16,66 @@ class PlateValidator
 
     public const ALLOWED = 'ABEKMHOPCTYX';
 
+    public static function siteTypeToKey(int $typeId): ?string
+    {
+        return match ($typeId) {
+            1 => PlateTypes::CAR,
+            2 => PlateTypes::MOTO,
+            3 => PlateTypes::TRAILER,
+            default => null,
+        };
+    }
+
+    public static function formatHint(int $typeId): string
+    {
+        return match ($typeId) {
+            1 => 'буква + 3 цифры + 2 буквы и регион (А123ВС 125)',
+            2 => '4 цифры + 2 буквы и регион (1234АВ 25)',
+            3 => '2 буквы + 4 цифры и регион (АВ1234 125)',
+            default => 'укажите корректный тип номера',
+        };
+    }
+
+    /**
+     * Тело номера строго по раскладке полей формы для типа.
+     *
+     * @param array<string,mixed> $props
+     */
+    public static function bodyFromProps(int $typeId, array $props): string
+    {
+        $s = is_array($props['series'] ?? null) ? $props['series'] : [];
+        $n = is_array($props['number'] ?? null) ? $props['number'] : [];
+
+        $part = static function ($arr, $key): string {
+            if (!is_array($arr) || !array_key_exists($key, $arr)) {
+                return '';
+            }
+            return trim((string) $arr[$key]);
+        };
+
+        return match ($typeId) {
+            1 => $part($s, 0) . $part($n, 0) . $part($n, 1) . $part($n, 2) . $part($s, 1) . $part($s, 2),
+            2 => $part($n, 0) . $part($n, 1) . $part($n, 2) . $part($n, 4) . $part($s, 0) . $part($s, 1),
+            3 => $part($s, 0) . $part($s, 1) . $part($n, 0) . $part($n, 1) . $part($n, 2) . $part($n, 3),
+            default => '',
+        };
+    }
+
+    /**
+     * Валидация номера по типу сайта (1 авто / 2 мото / 3 прицеп).
+     *
+     * @throws PlateException
+     * @return array{type:string,number:string,region:string,chars:list<string>}
+     */
+    public function parseSiteType(int $typeId, string $number, string $region): array
+    {
+        $key = self::siteTypeToKey($typeId);
+        if ($key === null) {
+            throw new PlateException('Неизвестный тип госномера.');
+        }
+        return $this->parse($key, $number, $region);
+    }
+
     /**
      * @return array{type:string,number:string,region:string,chars:list<string>}
      */

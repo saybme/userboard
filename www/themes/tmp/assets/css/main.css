@@ -4637,6 +4637,14 @@ ul.nav-registration ul{
   width: 100%;
 }
 
+.w-\[190px\]{
+  width: 190px;
+}
+
+.w-\[95px\]{
+  width: 95px;
+}
+
 .min-w-\[100px\]{
   min-width: 100px;
 }
@@ -4681,6 +4689,10 @@ ul.nav-registration ul{
   max-width: 250px;
 }
 
+.max-w-\[280px\]{
+  max-width: 280px;
+}
+
 .max-w-\[320px\]{
   max-width: 320px;
 }
@@ -4721,12 +4733,24 @@ ul.nav-registration ul{
   max-width: 95px;
 }
 
-.max-w-md{
-  max-width: 28rem;
-}
-
 .max-w-none{
   max-width: none;
+}
+
+.max-w-\[380px\]{
+  max-width: 380px;
+}
+
+.max-w-\[220px\]{
+  max-width: 220px;
+}
+
+.max-w-\[480px\]{
+  max-width: 480px;
+}
+
+.max-w-full{
+  max-width: 100%;
 }
 
 .flex-1{
@@ -5216,6 +5240,11 @@ ul.nav-registration ul{
   border-color: rgb(189 189 189 / var(--tw-border-opacity));
 }
 
+.border-red-500{
+  --tw-border-opacity: 1;
+  border-color: rgb(239 68 68 / var(--tw-border-opacity));
+}
+
 .border-yellow-500{
   --tw-border-opacity: 1;
   border-color: rgb(234 179 8 / var(--tw-border-opacity));
@@ -5296,6 +5325,11 @@ ul.nav-registration ul{
 .bg-red-2{
   --tw-bg-opacity: 1;
   background-color: rgb(184 7 7 / var(--tw-bg-opacity));
+}
+
+.bg-red-50{
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 242 242 / var(--tw-bg-opacity));
 }
 
 .bg-red-600{
@@ -5728,6 +5762,10 @@ ul.nav-registration ul{
   font-size: 0.5rem;
 }
 
+.text-\[0\.7rem\]{
+  font-size: 0.7rem;
+}
+
 .text-\[9px\]{
   font-size: 9px;
 }
@@ -5906,6 +5944,29 @@ ul.nav-registration ul{
 .text-red-3{
   --tw-text-opacity: 1;
   color: rgb(211 70 59 / var(--tw-text-opacity));
+}
+
+.text-red-500\/80{
+  color: rgb(239 68 68 / 0.8);
+}
+
+.text-red-600{
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity));
+}
+
+.text-red-600\/90{
+  color: rgb(220 38 38 / 0.9);
+}
+
+.text-red-700{
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity));
+}
+
+.text-red-800{
+  --tw-text-opacity: 1;
+  color: rgb(153 27 27 / var(--tw-text-opacity));
 }
 
 .text-white{
@@ -7320,4 +7381,12 @@ ul.nav-registration ul{
     font-size: 1.25rem;
     line-height: 1.75rem;
   }
+}
+
+.\[\&\>svg\]\:h-auto>svg{
+  height: auto;
+}
+
+.\[\&\>svg\]\:w-full>svg{
+  width: 100%;
 }

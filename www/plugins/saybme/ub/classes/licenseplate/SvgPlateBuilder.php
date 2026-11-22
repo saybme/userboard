@@ -1,39 +1,75 @@
 <?php namespace Saybme\Ub\Classes\LicensePlate;
 
 /**
- * Генератор: рамка из SVG-шаблона, символы в <text>/<tspan>, шрифт RoadNumbers.
+ * Генератор: рамка из SVG-шаблона, символы в <text>/<tspan>, шрифт GOST.
  */
 class SvgPlateBuilder
 {
-    private const MAIN_X = [10.0, 15.0, 20.0, 25.0, 30.0, 36.0];
-    private const MAIN_Y = 10.5435;
-    private const MAIN_SIZE = 9.0;
+    /** Авто: с 0 6 5 м м */
+    private const CAR_MAIN_X = [5.0, 12.0, 19.0, 26.0, 33.0, 40.0];
+    /** Прицеп: М М 0 0 0 0 */
+    private const TRAILER_MAIN_X = [5.0, 12.0, 20.0, 27.0, 34.0, 41.0];
 
-    private const REG2_X = [51.6, 56.5];
-    private const REG2_Y = 8.2;
-    private const REG2_SIZE = 6.5;
+    private const MAIN_Y = 12.1289;
+    private const MAIN_SIZE = 10.0;
 
-    private const REG3_X = [50.8, 54.2, 57.6];
-    private const REG3_Y = 8.0;
-    private const REG3_SIZE = 5.5;
+    /** Регион 2 цифры (авто/прицеп) */
+    private const REG2_X = [52.0, 56.0];
+    private const REG2_Y = 8.27734;
+    private const REG2_SIZE = 6.0;
 
-    /** Латиница (валидатор) → строчная кириллица как в шаблоне. */
+    /** Регион 3 цифры: 1 2 5 */
+    private const REG3_X = [50.0, 54.0, 58.0];
+    private const REG3_Y = 8.27734;
+    private const REG3_SIZE = 6.0;
+
+    /** Мото: верхний ряд 0000 */
+    private const MOTO_TOP_X = [5.0, 12.0, 19.0, 26.0];
+    private const MOTO_TOP_Y = 13.1289;
+    /** Мото: буквы снизу слева */
+    private const MOTO_LET_X = [3.0, 10.0];
+    private const MOTO_BOT_Y = 29.1289;
+    private const MOTO_SIZE = 10.0;
+    /** Мото: регион 2 / 3 цифры снизу справа */
+    private const MOTO_REG2_X = [20.5, 27.5];
+    private const MOTO_REG3_X = [18.0, 23.5, 29.0];
+
+    /** Латиница → строчная кириллица (авто). */
     private const TO_CYR_LOWER = [
         'A' => 'а', 'B' => 'в', 'E' => 'е', 'K' => 'к',
         'M' => 'м', 'H' => 'н', 'O' => 'о', 'P' => 'р',
         'C' => 'с', 'T' => 'т', 'Y' => 'у', 'X' => 'х',
     ];
 
-    private string $template;
+    /** Латиница → заглавная кириллица (прицеп, как в шаблоне). */
+    private const TO_CYR_UPPER = [
+        'A' => 'А', 'B' => 'В', 'E' => 'Е', 'K' => 'К',
+        'M' => 'М', 'H' => 'Н', 'O' => 'О', 'P' => 'Р',
+        'C' => 'С', 'T' => 'Т', 'Y' => 'У', 'X' => 'Х',
+    ];
+
+    private string $carTemplate;
+    private string $trailerTemplate;
+    private string $motoTemplate;
     private static ?string $fontCss = null;
 
     public function __construct()
     {
-        $path = __DIR__ . '/templates/russia_type1.svg';
-        if (!is_file($path)) {
+        $carPath = __DIR__ . '/templates/russia_type1.svg';
+        $trailerPath = __DIR__ . '/templates/russia_type_trailer.svg';
+        $motoPath = __DIR__ . '/templates/russia_type_moto.svg';
+        if (!is_file($carPath)) {
             throw new PlateException('Нет шаблона russia_type1.svg');
         }
-        $this->template = (string) file_get_contents($path);
+        if (!is_file($trailerPath)) {
+            throw new PlateException('Нет шаблона russia_type_trailer.svg');
+        }
+        if (!is_file($motoPath)) {
+            throw new PlateException('Нет шаблона russia_type_moto.svg');
+        }
+        $this->carTemplate = (string) file_get_contents($carPath);
+        $this->trailerTemplate = (string) file_get_contents($trailerPath);
+        $this->motoTemplate = (string) file_get_contents($motoPath);
     }
 
     /**
@@ -42,24 +78,38 @@ class SvgPlateBuilder
     public function build(array $parsed): string
     {
         return match ($parsed['type']) {
-            PlateTypes::CAR, PlateTypes::TRAILER => $this->buildFromTemplate($parsed['chars']),
-            PlateTypes::MOTO => $this->buildMoto($parsed['chars'], $parsed['region']),
+            PlateTypes::CAR => $this->buildFromTemplate(
+                $parsed['chars'],
+                $this->carTemplate,
+                self::CAR_MAIN_X,
+                false
+            ),
+            PlateTypes::TRAILER => $this->buildFromTemplate(
+                $parsed['chars'],
+                $this->trailerTemplate,
+                self::TRAILER_MAIN_X,
+                true
+            ),
+            PlateTypes::MOTO => $this->buildMotoFromTemplate($parsed['chars']),
             default => throw new PlateException('Неизвестный тип.'),
         };
     }
 
-    /** @param list<string> $chars */
-    private function buildFromTemplate(array $chars): string
+    /**
+     * @param list<string> $chars
+     * @param list<float> $mainX
+     */
+    private function buildFromTemplate(array $chars, string $template, array $mainX, bool $upper): string
     {
         $main = array_slice($chars, 0, 6);
         $regs = array_slice($chars, 6);
 
         $texts = '';
         foreach ($main as $i => $ch) {
-            if (!isset(self::MAIN_X[$i])) {
+            if (!isset($mainX[$i])) {
                 break;
             }
-            $texts .= $this->textNode(self::MAIN_X[$i], self::MAIN_Y, self::MAIN_SIZE, $ch);
+            $texts .= $this->textNode($mainX[$i], self::MAIN_Y, self::MAIN_SIZE, $ch, $upper);
         }
 
         $regX = count($regs) >= 3 ? self::REG3_X : self::REG2_X;
@@ -69,16 +119,11 @@ class SvgPlateBuilder
             if (!isset($regX[$i])) {
                 break;
             }
-            $texts .= $this->textNode($regX[$i], $regY, $regSize, $ch);
+            $texts .= $this->textNode($regX[$i], $regY, $regSize, $ch, $upper);
         }
 
-        $svg = str_replace(
-            ["<!-- MAIN:6 -->\n", "<!-- REGION -->\n"],
-            [$texts, ''],
-            $this->template
-        );
+        $svg = str_replace('<!-- GLYPHS -->', $texts, $template);
 
-        // встраиваем RoadNumbers
         $svg = preg_replace(
             '/<defs>/',
             '<defs><style type="text/css"><![CDATA[' . $this->fontFaceCss() . ']]></style>',
@@ -89,12 +134,12 @@ class SvgPlateBuilder
         return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $svg;
     }
 
-    private function textNode(float $x, float $y, float $size, string $ch): string
+    private function textNode(float $x, float $y, float $size, string $ch, bool $upper = false): string
     {
-        $ch = $this->displayChar($ch);
+        $ch = $this->displayChar($ch, $upper);
         $safe = htmlspecialchars($ch, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         return sprintf(
-            '<text fill="black" style="white-space: pre" xml:space="preserve" font-family="RoadNumbers" font-size="%s" letter-spacing="0em">'
+            '<text fill="black" style="white-space: pre" xml:space="preserve" font-family="GOST" font-size="%s" letter-spacing="0em">'
             . '<tspan x="%s" y="%s">%s</tspan></text>' . "\n",
             $this->f($size),
             $this->f($x),
@@ -103,61 +148,55 @@ class SvgPlateBuilder
         );
     }
 
-    /** Цифры как есть, буквы — строчная кириллица. */
-    private function displayChar(string $ch): string
+    /** Цифры как есть, буквы — кириллица (регистр по шаблону). */
+    private function displayChar(string $ch, bool $upper = false): string
     {
         $ch = strtoupper($ch);
-        if (isset(self::TO_CYR_LOWER[$ch])) {
-            return self::TO_CYR_LOWER[$ch];
+        $map = $upper ? self::TO_CYR_UPPER : self::TO_CYR_LOWER;
+        if (isset($map[$ch])) {
+            return $map[$ch];
         }
         return $ch;
     }
 
-    /** @param list<string> $chars */
-    private function buildMoto(array $chars, string $region): string
+    /** @param list<string> $chars 4 цифры + 2 буквы + регион */
+    private function buildMotoFromTemplate(array $chars): string
     {
-        $w = 190;
-        $h = 145;
-        $parts = [];
-        $parts[] = '<?xml version="1.0" encoding="UTF-8"?>';
-        $parts[] = sprintf(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" fill="none">',
-            $w,
-            $h,
-            $w,
-            $h
-        );
-        $parts[] = '<defs><style type="text/css"><![CDATA[' . $this->fontFaceCss() . ']]></style></defs>';
-        $parts[] = sprintf('<rect width="%d" height="%d" rx="10" fill="#fff"/>', $w, $h);
-        $parts[] = '<rect x="1.5" y="1.5" width="187" height="142" rx="8" fill="none" stroke="#000" stroke-width="3"/>';
-        $parts[] = '<line x1="8" y1="70" x2="182" y2="70" stroke="#000" stroke-width="2"/>';
-
         $top = array_slice($chars, 0, 4);
-        $x = 20.0;
-        foreach ($top as $ch) {
-            $parts[] = $this->textNode($x, 55, 42, $ch);
-            $x += 38;
-        }
-        $bot = array_slice($chars, 4, 2);
-        $x = 16.0;
-        foreach ($bot as $ch) {
-            $parts[] = $this->textNode($x, 120, 36, $ch);
-            $x += 34;
-        }
-        $parts[] = '<line x1="90" y1="78" x2="90" y2="142" stroke="#000" stroke-width="2.5"/>';
+        $letters = array_slice($chars, 4, 2);
         $regs = array_slice($chars, 6);
-        $x = 100.0;
-        $sz = strlen($region) >= 3 ? 28.0 : 34.0;
-        foreach ($regs as $ch) {
-            $parts[] = $this->textNode($x, 118, $sz, $ch);
-            $x += $sz * 0.7;
+
+        $texts = '';
+        foreach ($top as $i => $ch) {
+            if (!isset(self::MOTO_TOP_X[$i])) {
+                break;
+            }
+            $texts .= $this->textNode(self::MOTO_TOP_X[$i], self::MOTO_TOP_Y, self::MOTO_SIZE, $ch, false);
         }
-        $parts[] = '<text x="118" y="95" font-family="RoadNumbers" font-size="10" fill="#000">rus</text>';
-        $parts[] = '<rect x="150" y="82" width="22" height="14" fill="#fff" stroke="#000" stroke-width="0.5"/>';
-        $parts[] = '<rect x="150" y="86.7" width="22" height="4.7" fill="#0066B3"/>';
-        $parts[] = '<rect x="150" y="91.3" width="22" height="4.7" fill="#ED1C24"/>';
-        $parts[] = '</svg>';
-        return implode("\n", $parts);
+        foreach ($letters as $i => $ch) {
+            if (!isset(self::MOTO_LET_X[$i])) {
+                break;
+            }
+            $texts .= $this->textNode(self::MOTO_LET_X[$i], self::MOTO_BOT_Y, self::MOTO_SIZE, $ch, false);
+        }
+
+        $regX = count($regs) >= 3 ? self::MOTO_REG3_X : self::MOTO_REG2_X;
+        foreach ($regs as $i => $ch) {
+            if (!isset($regX[$i])) {
+                break;
+            }
+            $texts .= $this->textNode($regX[$i], self::MOTO_BOT_Y, self::MOTO_SIZE, $ch, false);
+        }
+
+        $svg = str_replace('<!-- GLYPHS -->', $texts, $this->motoTemplate);
+        $svg = preg_replace(
+            '/<defs>/',
+            '<defs><style type="text/css"><![CDATA[' . $this->fontFaceCss() . ']]></style>',
+            $svg,
+            1
+        );
+
+        return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $svg;
     }
 
     private function fontFaceCss(): string
@@ -165,12 +204,12 @@ class SvgPlateBuilder
         if (self::$fontCss !== null) {
             return self::$fontCss;
         }
-        $path = __DIR__ . '/fonts/RoadNumbers2.0.ttf';
+        $path = __DIR__ . '/fonts/GOST-R-50577-93.ttf';
         if (!is_file($path)) {
-            throw new PlateException('Нет fonts/RoadNumbers2.0.ttf');
+            throw new PlateException('Нет fonts/GOST-R-50577-93.ttf');
         }
         $b64 = base64_encode((string) file_get_contents($path));
-        self::$fontCss = "@font-face{font-family:'RoadNumbers';"
+        self::$fontCss = "@font-face{font-family:'GOST';"
             . "src:url('data:font/truetype;charset=utf-8;base64,{$b64}') format('truetype');"
             . 'font-weight:normal;font-style:normal;}';
         return self::$fontCss;

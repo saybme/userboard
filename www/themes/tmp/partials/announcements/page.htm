@@ -17,50 +17,11 @@
 
                 <h1 class="text-xl table_l:text-3xl font-bold mb-3 table_l:mb-6 text-blue-2">Продам гос.номер</h1>  
 
-                {% if page.type == 1 and page.number == true %}
-                    <div class="mb-6 font-bold flex">
-                        <div class="flex bg-white border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope">
-                            <div class="py-3 px-8 text-5xl">{{ page.series_parts[0] }} {{ page.number }} {{ page.series_parts[1] }}{{ page.series_parts[2] }}</div>
-                            <div class="p-3 border-l-2 border-black text-center">
-                                <div class="text-3xl/none">{{ page.region }}</div>
-                                <div class="">RUS</div>
-                            </div>
-                        </div>
+                {% if page.plate_svg_uri %}
+                    <div class="mb-6 {% if page.type == 2 %}max-w-[220px]{% else %}max-w-[480px]{% endif %}">
+                        <img src="{{ page.plate_svg_uri }}" alt="{{ page.num }}" class="block w-full h-auto">
                     </div>
                 {% endif %}
-
-                {% if page.type == 2 and page.number == true %}
-                    <div class="font-bold bg-white mb-6 border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope max-w-[230px] text-5xl">
-                        <div class="p-6 pb-8 text-center">{{ page.number }}</div>
-                        <div class="flex text-center uppercase">
-                            <div class="py-4 w-1/2">{{ page.series }}</div>
-                            <div class="py-4 w-1/2 border-l-2 border-black relative">
-                                <div class="text-xl/none absolute left-0 top-0 flex items-center w-full gap-2 -translate-y-[100%] pl-2">
-                                    <div class="">RUS</div>
-                                    <div class="h-[16px] w-[25px] mx-auto bg-white flex-none border border-black">
-                                        <div class="bg-white h-1/3"></div>
-                                        <div class="bg-blue-2 h-1/3"></div>
-                                        <div class="bg-red-2 h-1/3"></div>
-                                    </div>
-                                    <div class="border-t-2 border-black flex-1"></div>
-                                </div>
-                                <div class="">{{ page.region }}</div>                                
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}                  
-                
-                {% if page.type == 3 and page.number == true %}
-                    <div class="mb-6 font-bold flex">
-                        <div class="flex bg-white border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope">
-                            <div class="py-3 px-8 text-5xl">{{ page.series }} {{ page.number }}</div>
-                            <div class="p-3 border-l-2 border-black text-center">
-                                <div class="text-3xl/none">{{ page.region }}</div>
-                                <div class="">RUS</div>
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}                
 
                 <div class="flex gap-10 flex-col">
 
@@ -103,13 +64,15 @@
                             </div>
                         {% endif %}
 
-                    </div>    
-                    
-                    {% if page.photo %}
+                    </div>
+
+                    {# photo — только реальное фото; старые авто-SVG из photo не показываем #}
+                    {% set photoExt = page.photo ? (page.photo.file_name|split('.')|last|lower) : '' %}
+                    {% if page.photo and photoExt in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
                         <div class="flex-none flex">
                             <a href="{{ page.photo.path }}" target="_blank" class="block border border-gray-300 rounded-md overflow-hidden p-1 hover:border-red-1 bg-white" data-fancybox>
-                                <img src="{{ page.photo.thumb(250,250) }}" alt="" class="block rounded-md">  
-                            </a>                  
+                                <img src="{{ page.photo.thumb(250,250) }}" alt="" class="block rounded-md">
+                            </a>
                         </div>
                     {% endif %}
                 
@@ -122,50 +85,9 @@
 
                 <h1 class="text-xl table_l:text-3xl font-bold mb-6 text-blue-2">Куплю гос.номер</h1>
 
-                {% if page.type == 1 %}
-                    {% if page.number %}
-                        <div class="mb-6 font-bold flex">
-                            <div class="flex bg-white border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope">
-                                <div class="py-3 px-8 text-5xl">{{ page.series_parts[0] }} {{ page.number }} {{ page.series_parts[1] }}{{ page.series_parts[2] }}</div>
-                                <div class="p-3 border-l-2 border-black text-center">
-                                    <div class="text-3xl/none">{{ page.region }}</div>
-                                    <div class="">RUS</div>
-                                </div>
-                            </div>
-                        </div>
-                    {% endif %}
-                {% endif %}
-
-                {% if page.type == 2 %}
-                    <div class="font-bold bg-white mb-6 border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope max-w-[230px] text-5xl">
-                        <div class="p-6 pb-8 text-center">{{ page.number }}</div>
-                        <div class="flex text-center uppercase">
-                            <div class="py-4 w-1/2">{{ page.series }}</div>
-                            <div class="py-4 w-1/2 border-l-2 border-black relative">
-                                <div class="text-xl/none absolute left-0 top-0 flex items-center w-full gap-2 -translate-y-[100%] pl-2">
-                                    <div class="">RUS</div>
-                                    <div class="h-[16px] w-[25px] mx-auto bg-white flex-none border border-black">
-                                        <div class="bg-white h-1/3"></div>
-                                        <div class="bg-blue-2 h-1/3"></div>
-                                        <div class="bg-red-2 h-1/3"></div>
-                                    </div>
-                                    <div class="border-t-2 border-black flex-1"></div>
-                                </div>
-                                <div class="">{{ page.region }}</div>                                
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}                  
-                
-                {% if page.type == 3 %}
-                    <div class="mb-6 font-bold flex">
-                        <div class="flex bg-white border-2 border-black rounded-md bg-gradient-to-t from-[#dfdfdf] to-white font-manrope">
-                            <div class="py-3 px-8 text-5xl">{{ page.series }} {{ page.number }}</div>
-                            <div class="p-3 border-l-2 border-black text-center">
-                                <div class="text-3xl/none">{{ page.region }}</div>
-                                <div class="">RUS</div>
-                            </div>
-                        </div>
+                {% if page.plate_svg_uri %}
+                    <div class="mb-6 {% if page.type == 2 %}max-w-[220px]{% else %}max-w-[480px]{% endif %}">
+                        <img src="{{ page.plate_svg_uri }}" alt="{{ page.num }}" class="block w-full h-auto">
                     </div>
                 {% endif %}
 

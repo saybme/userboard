@@ -7,6 +7,8 @@ use Saybme\Ub\Classes\Auth\AuthClass;
 use Saybme\Ub\Models\Formrow;
 use Saybme\Ub\Models\Forminput;
 use Saybme\Ub\Models\Carnumber;
+use Saybme\Ub\Classes\LicensePlate\PlatePhotoService;
+use Saybme\Ub\Classes\LicensePlate\PlateValidator;
 use System\Models\File;
 use ValidationException;
 use Lang;
@@ -203,11 +205,14 @@ class AppClass {
 
         $rules['photo'] = 'image|max:5024';
         $rules['username'] = 'required';
-        $rules['contacts'] = 'required';  
+        $rules['contacts'] = 'required';
+        $rules['type'] = 'required|in:1,2,3';
+        $rules['type_pay'] = 'required|in:1,2';
         
         if(Input::get('type_pay') == 2){
-            $number = count(array_diff(Input::get('props.number'), array('')));
-            $description = trim(Input::get('description'));
+            $numberParts = Input::get('props.number');
+            $number = is_array($numberParts) ? count(array_diff($numberParts, array(''))) : 0;
+            $description = trim((string) Input::get('description'));
             if($number == 0 AND empty($description)){
                 throw new ValidationException(['number' => 'Заполните гос номер или поле лента объявлений.']);  
             }        
@@ -234,6 +239,13 @@ class AppClass {
 
         // Валидиция
         Request::validate($rules, Lang::get('saybme.ub::validation'));
+
+        $this->validateGosPlateInput(
+            (int) Input::get('type'),
+            (int) Input::get('type_pay'),
+            is_array(Input::get('props')) ? Input::get('props') : [],
+            trim((string) Input::get('description'))
+        );
 
         $data['user'] = $user->id;
         $data['is_active'] = false;
@@ -278,8 +290,8 @@ class AppClass {
 
         Request::validate([
             'username' => 'required',
-            'type' => 'required',
-            'type_pay' => 'required',
+            'type' => 'required|in:1,2,3',
+            'type_pay' => 'required|in:1,2',
         ], Lang::get('saybme.ub::validation'));
 
         $item->username = Input::get('username');
@@ -322,8 +334,16 @@ class AppClass {
         if ($item->contacts) {
             $props['phone'] = $item->contacts;
         }
+
+        $this->validateGosPlateInput(
+            (int) $item->type,
+            (int) $item->type_pay,
+            $props,
+            trim((string) $item->description)
+        );
+
         $item->props = $props;
-        $item->save(); // afterSave пересоздаст картинку при смене номера
+        $item->save();
 
         if (Input::hasFile('photo')) {
             Carnumber::$skipPlatePhotoRegen = true;
@@ -336,6 +356,33 @@ class AppClass {
         }
 
         return $item;
+    }
+
+    /**
+     * Валидация госномера по типу (авто / мото / прицеп).
+     * Для «Куплю» номер обязателен, только если заполнены поля номера
+     * (иначе достаточно ленты объявлений).
+     *
+     * @param array<string,mixed> $props
+     */
+    private function validateGosPlateInput(int $typeId, int $typePay, array $props, string $description = ''): void
+    {
+        if (!PlateValidator::siteTypeToKey($typeId)) {
+            throw new ValidationException([
+                'type' => 'Выберите тип госномера: авто, мото или прицеп.',
+            ]);
+        }
+
+        $body = PlateValidator::bodyFromProps($typeId, $props);
+        $body = preg_replace('/\s+/u', '', $body) ?? '';
+        $hasPlate = $body !== '';
+
+        // Куплю без номера — ок (лента); если номер начали заполнять — проверяем формат
+        if ($typePay === 2 && !$hasPlate) {
+            return;
+        }
+
+        (new PlatePhotoService())->assertPropsValid($typeId, $props, true);
     }
 
 }

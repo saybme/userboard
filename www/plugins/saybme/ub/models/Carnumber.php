@@ -4,16 +4,15 @@ use Model;
 use Input;
 use Log;
 use Saybme\Ub\Classes\LicensePlate\PlatePhotoService;
+use Saybme\Ub\Classes\LicensePlate\PlateValidator;
+use ValidationException;
 
 class Carnumber extends Model
 {
     use \October\Rain\Database\Traits\Validation;
 
-    /** Не пересоздавать фото при служебном save() после генерации */
+    /** Не пересоздавать SVG при служебном save() после генерации */
     public static bool $skipPlatePhotoRegen = false;
-
-    /** @var string|null */
-    protected $plateFingerprintBefore;
 
     protected $fillable = [
         'number',
@@ -124,49 +123,77 @@ class Carnumber extends Model
             return;
         }
 
-        $this->plateFingerprintBefore = $this->exists
-            ? $this->fingerprintFromStoredState()
-            : '';
-    }
+        $service = new PlatePhotoService();
+        $typeId = (int) $this->type;
+        $typePay = (int) $this->type_pay;
+        $props = is_array($this->props) ? $this->props : [];
 
-    public function afterSave()
-    {
-        if (static::$skipPlatePhotoRegen) {
+        $svg = $service->buildSvg($this);
+        if ($svg !== null) {
+            $this->plate_svg = $svg;
             return;
         }
 
-        $service = new PlatePhotoService();
-        $after = $service->fingerprint($this);
-        $changed = $after !== '' && $after !== (string) $this->plateFingerprintBefore;
+        $this->plate_svg = null;
 
-        // В админке и на сайте: номер изменился или фото ещё нет
-        if ($changed || !$this->photo) {
-            static::$skipPlatePhotoRegen = true;
-            try {
-                $service->attachToCarnumber($this);
-            } finally {
-                static::$skipPlatePhotoRegen = false;
-            }
+        if (!PlateValidator::siteTypeToKey($typeId)) {
+            return;
+        }
+
+        $hasPlateInput = PlateValidator::bodyFromProps($typeId, $props) !== ''
+            || trim((string) $this->series) !== ''
+            || trim((string) $this->number) !== ''
+            || trim((string) $this->region) !== '';
+
+        // Продажа — номер обязателен и должен соответствовать типу; покупка — если поля заполнены
+        if ($typePay !== 2 || $hasPlateInput) {
+            throw new ValidationException([
+                'type' => 'Неверный формат госномера. Ожидается: '
+                    . PlateValidator::formatHint($typeId)
+                    . '. Допустимые буквы: А В Е К М Н О Р С Т У Х.',
+            ]);
         }
     }
 
     /**
-     * Синхронизация series/number/region из props (форма бэкенда).
+     * Синхронизация series/number/region из props (форма бэкенда) с учётом типа.
      */
     public function syncPlateColumnsFromProps(): void
     {
         $props = is_array($this->props) ? $this->props : [];
+        $typeId = (int) $this->type;
+        $s = is_array($props['series'] ?? null) ? $props['series'] : [];
+        $n = is_array($props['number'] ?? null) ? $props['number'] : [];
 
-        if (isset($props['series'])) {
-            $this->series = is_array($props['series'])
-                ? implode('', $props['series'])
-                : (string) $props['series'];
+        $p = static function (array $arr, $key): string {
+            return trim((string) ($arr[$key] ?? ''));
+        };
+
+        if ($typeId === 1) {
+            // А 123 ВС
+            $this->series = $p($s, 0) . $p($s, 1) . $p($s, 2);
+            $this->number = $p($n, 0) . $p($n, 1) . $p($n, 2);
+        } elseif ($typeId === 2) {
+            // 1234 АВ
+            $this->series = $p($s, 0) . $p($s, 1);
+            $this->number = $p($n, 0) . $p($n, 1) . $p($n, 2) . $p($n, 4);
+        } elseif ($typeId === 3) {
+            // АВ 1234
+            $this->series = $p($s, 0) . $p($s, 1);
+            $this->number = $p($n, 0) . $p($n, 1) . $p($n, 2) . $p($n, 3);
+        } else {
+            if (isset($props['series'])) {
+                $this->series = is_array($props['series'])
+                    ? implode('', $props['series'])
+                    : (string) $props['series'];
+            }
+            if (isset($props['number'])) {
+                $this->number = is_array($props['number'])
+                    ? implode('', $props['number'])
+                    : (string) $props['number'];
+            }
         }
-        if (isset($props['number'])) {
-            $this->number = is_array($props['number'])
-                ? implode('', $props['number'])
-                : (string) $props['number'];
-        }
+
         if (array_key_exists('region', $props) && $props['region'] !== null && $props['region'] !== '') {
             $this->region = is_array($props['region'])
                 ? implode('', $props['region'])
@@ -174,24 +201,16 @@ class Carnumber extends Model
         }
     }
 
-    private function fingerprintFromStoredState(): string
+    /** data-URI для <img> — так браузер применяет встроенный @font-face из SVG. */
+    public function getPlateSvgUriAttribute(): ?string
     {
-        $snap = new self();
-        $snap->type = $this->getOriginal('type');
-        $snap->series = $this->getOriginal('series');
-        $snap->number = $this->getOriginal('number');
-        $snap->region = $this->getOriginal('region');
-        $origProps = $this->getOriginal('props');
-        if (is_string($origProps)) {
-            $decoded = json_decode($origProps, true);
-            $snap->props = is_array($decoded) ? $decoded : [];
-        } else {
-            $snap->props = is_array($origProps) ? $origProps : [];
+        $svg = trim((string) $this->plate_svg);
+        if ($svg === '') {
+            return null;
         }
 
-        return (new PlatePhotoService())->fingerprint($snap);
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
     }
-
 
     public function getLinkAttribute(){
         $arr[] = 'gossnumbers';

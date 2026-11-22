@@ -6,7 +6,7 @@ tabs:
             size: small
             span: full
             type: textarea
-            tab: Описание        
+            tab: Описание
         created_at:
             label: Создан
             mode: datetime
@@ -21,52 +21,134 @@ tabs:
             disabled: 1
             type: datepicker
             tab: Информация
-fields:   
+fields:
 
     type:
-        label: Тип 
+        label: Тип
         type: dropdown
         span: auto
-        comment: Тип госномерного знака
+        comment: Авто / мото / прицеп — от типа зависит раскладка полей
     type_pay:
-        label: Действие 
+        label: Действие
         type: dropdown
         span: auto
         comment: Тип действия с госномерным знаком
+
     _number:
         label: Госномерной знак
         type: section
-        comment: Введите серию и номер госномерного знака
+        comment: 'Буквы только: А В Е К М Н О Р С Т У Х. Регион — 2 или 3 цифры.'
+
+    _car_hint:
+        type: hint
+        mode: tip
+        comment: 'Авто: буква · 3 цифры · 2 буквы · регион → поля «С1», «Ц1–Ц3», «С2», «С3», «Регион»'
+        trigger:
+            action: show
+            field: type
+            condition: value[1]
+
+    _moto_hint:
+        type: hint
+        mode: tip
+        comment: 'Мото: 4 цифры · 2 буквы · регион → «Ц1–Ц3», «Ц4 мото», «С1», «С2», «Регион»'
+        trigger:
+            action: show
+            field: type
+            condition: value[2]
+
+    _trailer_hint:
+        type: hint
+        mode: tip
+        comment: 'Прицеп: 2 буквы · 4 цифры · регион → «С1», «С2», «Ц1–Ц3», «Ц4 прицеп», «Регион»'
+        trigger:
+            action: show
+            field: type
+            condition: value[3]
+
     props[series][0]:
-        label: 'Серия'
+        label: 'С1'
         span: row
         type: text
         spanClass: col-1
-    props[number][0]:
-        label: 'Номер'
-        span: row
-        type: text
-        spanClass: col-1
-    props[number][1]:
-        label: 'Номер'
-        span: row
-        type: text
-        spanClass: col-1
-    props[number][2]:
-        label: 'Номер'
-        span: row
-        type: text
-        spanClass: col-1
+        commentAbove: 'Авто/прицеп — 1-я буква; мото — 1-я буква серии'
+        trigger:
+            action: enable
+            field: type
+            condition: 'value[1] | value[2] | value[3]'
+
     props[series][1]:
-        label: 'Серия'
+        label: 'С2'
         span: row
         type: text
         spanClass: col-1
+        commentAbove: 'Авто — 2-я буква серии; мото/прицеп — 2-я буква'
+        trigger:
+            action: enable
+            field: type
+            condition: 'value[1] | value[2] | value[3]'
+
     props[series][2]:
-        label: 'Серия'
+        label: 'С3'
         span: row
         type: text
         spanClass: col-1
+        commentAbove: 'Только авто — 3-я буква серии'
+        trigger:
+            action: enable
+            field: type
+            condition: value[1]
+
+    props[number][0]:
+        label: 'Ц1'
+        span: row
+        type: text
+        spanClass: col-1
+        trigger:
+            action: enable
+            field: type
+            condition: 'value[1] | value[2] | value[3]'
+
+    props[number][1]:
+        label: 'Ц2'
+        span: row
+        type: text
+        spanClass: col-1
+        trigger:
+            action: enable
+            field: type
+            condition: 'value[1] | value[2] | value[3]'
+
+    props[number][2]:
+        label: 'Ц3'
+        span: row
+        type: text
+        spanClass: col-1
+        trigger:
+            action: enable
+            field: type
+            condition: 'value[1] | value[2] | value[3]'
+
+    props[number][3]:
+        label: 'Ц4 прицеп'
+        span: row
+        type: text
+        spanClass: col-1
+        trigger:
+            action: enable
+            field: type
+            condition: value[3]
+
+    props[number][4]:
+        label: 'Ц4 мото'
+        span: row
+        type: text
+        spanClass: col-1
+        trigger:
+            action: enable
+            field: type
+            condition: value[2]
+
     props[region]:
         label: 'Регион'
         span: row
@@ -90,9 +172,17 @@ secondaryTabs:
         photo:
             label: Фото
             span: full
-            comment: Фото госномерного знака
+            comment: Фото госномерного знака (с формы)
             type: fileupload
             mode: image
+        plate_svg:
+            label: SVG номера
+            span: full
+            comment: Генерируется автоматически при сохранении (только просмотр)
+            type: textarea
+            size: giant
+            disabled: true
+            cssClass: field-plaintext
         props[phone]:
             label: Номер телефона
             span: full
