@@ -102,13 +102,18 @@
         </div>      
         <div class="mt-5">
             <div class="" id="resultSum">
-                <div class="border border-blue-300 rounded-md px-4 py-4 bg-blue-50">
-                    <h3 class="text-base table_l:text-lg/none mb-2 text-blue-1 underline"><b>Стоимость услуги</b></h3>
-                    <ul class="list-disc ml-5 space-y-1 mt-3 leading-none">
-                        <li class="">300 руб. комиссия</li>
-                    </ul>     
-                    <div class="mt-3 font-bold text-base table_l:text-lg">Итого: <span class="text-red-1">{{ sum + 300 }}</span> руб. </div>
-                </div>               
+                <div class="border border-blue-300 rounded-md px-4 py-4 bg-blue-50 space-y-3 text-sm table_l:text-base">
+                    <p class="font-bold text-base table_l:text-lg text-blue-1">Примечание!</p>
+                    <p class="">Госпошлина за данное регистрационное действие не оплачивается</p>
+                    <p class="">
+                        Комиссия: <b class="text-red-1">300</b> рублей Вы оплачиваете на сайте Услуги-8.РФ
+                    </p>
+                    <div class="pt-1">
+                        <a href="/cabinet/oplata?price=300&title=Комиссия%20за%20услугу" class="btn btn-red">
+                            Оплатить комиссию
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="font-bold text-yellow-600 mt-5 text-xs table_l:text-base">
                 Внимание! О ходе рассмотрения заявки Вы будете, проинформированы нашим оператором путем дозвона (убедительная просьба после заполнения заявки оставаться на связи. В случае неудачной попытки связаться с Вами, мы вынуждены будем Вашу заявку отклонить)

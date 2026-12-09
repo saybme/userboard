@@ -209,6 +209,48 @@ window.calcSumForm = function(){
 
 }
 
+/** Блок оплаты: госпошлина на Госуслугах, комиссия на сайте */
+window.renderFeePaymentNote = function(wrap, feeSum, commissionSum, feeItems, feeAlreadyPaid) {
+    wrap.innerHTML = '';
+    wrap.className = 'border border-blue-300 rounded-md px-4 py-4 bg-blue-50 space-y-3 text-sm table_l:text-base';
+
+    const note = document.createElement('p');
+    note.className = 'font-bold text-base table_l:text-lg text-blue-1';
+    note.textContent = 'Примечание!';
+    wrap.append(note);
+
+    if (!feeAlreadyPaid && feeSum > 0) {
+        const fee = document.createElement('p');
+        fee.innerHTML = 'Госпошлина в размере <b class="text-red-1">' + feeSum + '</b> рублей лично Вами оплачивается на <a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener" class="underline text-blue-1 font-semibold">ГОСУСЛУГАХ</a>';
+        wrap.append(fee);
+    } else if (feeAlreadyPaid) {
+        const fee = document.createElement('p');
+        fee.textContent = 'Госпошлина уже оплачена (оплата госпошлины на сайте не требуется)';
+        wrap.append(fee);
+    }
+
+    const com = document.createElement('p');
+    com.innerHTML = 'Комиссия: <b class="text-red-1">' + commissionSum + '</b> рублей Вы оплачиваете на сайте Услуги-8.РФ';
+    wrap.append(com);
+
+    if (!feeAlreadyPaid && feeItems && feeItems.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'list-disc ml-5 space-y-1 text-xs table_l:text-sm text-gray-600';
+        feeItems.forEach(function (name) {
+            if (!name || String(name).toLowerCase().indexOf('комиссия') !== -1) return;
+            const li = document.createElement('li');
+            li.textContent = name;
+            ul.append(li);
+        });
+        if (ul.children.length) wrap.append(ul);
+    }
+
+    const pay = document.createElement('div');
+    pay.className = 'pt-1';
+    pay.innerHTML = '<a href="/cabinet/oplata?price=' + commissionSum + '&title=Комиссия%20за%20услугу" class="btn btn-red">Оплатить комиссию</a>';
+    wrap.append(pay);
+};
+
 document.gosCalc = function(data){    
 
     let formInput = document.getElementById('formPrices');
@@ -274,64 +316,22 @@ document.gosCalc = function(data){
     totalprices = prices + parseInt(commission.getAttribute('data-price')); 
     commission.classList.add('row-price-active');    
 
-    let wrap = document.getElementById('resultSum');
-    wrap.innerHTML = '';
-    wrap.className = 'border border-blue-300 rounded-md px-4 py-4 bg-blue-50';
-    
-    const h3 = document.createElement("h3");
-    h3.className = 'text-lg/none mb-2 text-blue-1 underline font-bold';
-    h3.innerHTML = 'Стоимость услуги';
-
-    wrap.append(h3);    
-
-    for(let row in rows){
-        if(checkGos.checked == false){
-            let srv = document.createElement("div");
-            srv.innerHTML = rows[row];       
-            wrap.append(srv); 
-        }            
-    }   
-
     formInput.value = JSON.stringify(rows);
     formPrice.value = prices;
-    
 
-    if(checkGos.checked == false){        
-
-        // Гос пошлина оплачена
-        const totalDiv = document.createElement("div");
-        totalDiv.innerHTML = 'Госпошлина: ' + '<b class="text-red-1">' + prices +'</b>'+ ' руб.';
-        totalDiv.className = 'mt-3 font-bold text-lg';
-        wrap.append(totalDiv);
-
-        const totalCommission = document.createElement("div");
-        totalCommission.innerHTML = 'Комиссия: ' + '<b class="text-red-1">' + parseInt(commission.getAttribute('data-price')) +'</b>'+ ' руб.';
-        totalCommission.className = 'font-bold text-lg';
-        wrap.append(totalCommission);
-
-    } else {
-
+    let wrap = document.getElementById('resultSum');
+    let commissionSum = parseInt(commission.getAttribute('data-price'));
+    let feeAlreadyPaid = checkGos && checkGos.checked;
+    if (feeAlreadyPaid) {
         document.querySelectorAll('[data-prices]').forEach(element => {
             element.classList.remove('row-price-active');
-        })
+        });
+        commission.classList.add('row-price-active');
+        totalprices = commissionSum;
+        formPrice.value = 0;
+    }
 
-        let comissData = document.querySelector('[data-prices="8"]');
-
-        const comiss = document.createElement("div");
-        comiss.innerHTML = comissData.getAttribute('data-title');  
-        wrap.append(comiss); 
-
-        totalprices = parseInt(commission.getAttribute('data-price'));
-    }   
-   
-
-    const totalDivTotal = document.createElement("div");
-    totalDivTotal.innerHTML = 'Итого: ' + '<b class="text-red-1">'+ totalprices +'</b>'+ ' руб.';
-    totalDivTotal.className = 'font-bold text-base mob_l:text-lg text-pretty';
-    wrap.append(totalDivTotal);
-
-    
-    
+    window.renderFeePaymentNote(wrap, feeAlreadyPaid ? 0 : prices, commissionSum, rows, feeAlreadyPaid);
 }
 
 
@@ -418,64 +418,22 @@ document.gosCalcTwo = function(data){
     totalprices = prices + parseInt(commission.getAttribute('data-price')); 
     commission.classList.add('row-price-active');       
     
-
-    let wrap = document.getElementById('resultSum');
-    wrap.innerHTML = '';
-    wrap.className = 'border border-blue-300 rounded-md px-4 py-4 bg-blue-50';
-    
-    const h3 = document.createElement("h3");
-    h3.className = 'text-lg/none mb-2 text-blue-1 underline font-bold';
-    h3.innerHTML = 'Стоимость услуги';
-
-    wrap.append(h3);    
-
-    for(let row in rows){
-        if(checkGos.checked == false){
-            let srv = document.createElement("div");
-            srv.innerHTML = rows[row];
-            wrap.append(srv);   
-        }  
-    }   
-
     formInput.value = JSON.stringify(rows);
     formPrice.value = prices;
 
-    totalprices = prices + parseInt(commission.getAttribute('data-price')); 
-
-    if(checkGos.checked == false){
-
-        // Гос пошлина оплачена
-        const totalDiv = document.createElement("div");
-        totalDiv.innerHTML = 'Госпошлина: ' + '<b class="text-red-1">' + prices +'</b>'+ ' руб.';
-        totalDiv.className = 'mt-3 font-bold text-lg';
-        wrap.append(totalDiv);
-
-        const totalCommission = document.createElement("div");
-        totalCommission.innerHTML = 'Комиссия: ' + '<b class="text-red-1">' + parseInt(commission.getAttribute('data-price')) +'</b>'+ ' руб.';
-        totalCommission.className = 'font-bold text-lg';
-        wrap.append(totalCommission);
-
-    } else {
-        
+    let wrap = document.getElementById('resultSum');
+    let commissionSum = parseInt(commission.getAttribute('data-price'));
+    let feeAlreadyPaid = checkGos && checkGos.checked;
+    if (feeAlreadyPaid) {
         document.querySelectorAll('[data-prices]').forEach(element => {
             element.classList.remove('row-price-active');
-        })
+        });
+        commission.classList.add('row-price-active');
+        totalprices = commissionSum;
+        formPrice.value = 0;
+    }
 
-        let comissData = document.querySelector('[data-prices="8"]');
-
-        const comiss = document.createElement("div");
-        comiss.innerHTML = comissData.getAttribute('data-title');  
-        wrap.append(comiss); 
-
-        totalprices = parseInt(commission.getAttribute('data-price'));
-
-    }    
-
-    const totalDivTotal = document.createElement("div");
-    totalDivTotal.innerHTML = 'Итого: ' + '<b class="text-red-1">'+ totalprices +'</b>'+ ' руб.';
-    totalDivTotal.className = 'font-bold text-base mob_l:text-lg text-pretty';
-    wrap.append(totalDivTotal);
-    
+    window.renderFeePaymentNote(wrap, feeAlreadyPaid ? 0 : prices, commissionSum, rows, feeAlreadyPaid);
 }
 
 document.gosCalcThree = function(data){ 
@@ -582,63 +540,22 @@ document.gosCalcThree = function(data){
     totalprices = prices + parseInt(commission.getAttribute('data-price')); 
     commission.classList.add('row-price-active'); 
   
-
-    let wrap = document.getElementById('resultSum');
-    wrap.innerHTML = '';
-    wrap.className = 'border border-blue-300 rounded-md px-4 py-4 bg-blue-50';
-    
-    const h3 = document.createElement("h3");
-    h3.className = 'text-lg/none mb-2 text-blue-1 underline font-bold';
-    h3.innerHTML = 'Стоимость услуги';
-
-    wrap.append(h3);    
-
-    for(let row in rows){            
-        if(checkGos.checked == false){
-            let srv = document.createElement("div");
-            srv.className = 'text-xs mob_l:text-base';
-            srv.innerHTML = rows[row];
-            wrap.append(srv);     
-        }    
-    }   
-
     formInput.value = JSON.stringify(rows);
     formPrice.value = prices;
 
-    if(checkGos.checked == false){
-
-        // Гос пошлина оплачена
-        const totalDiv = document.createElement("div");
-        totalDiv.innerHTML = 'Госпошлина: ' + '<b class="text-red-1">' + prices +'</b>'+ ' руб.';
-        totalDiv.className = 'mt-3 font-bold text-base mob_l:text-lg text-pretty';
-        wrap.append(totalDiv);
-
-        const totalCommission = document.createElement("div");
-        totalCommission.innerHTML = 'Комиссия: ' + '<b class="text-red-1">' + parseInt(commission.getAttribute('data-price')) +'</b>'+ ' руб.';
-        totalCommission.className = 'font-bold text-lg';
-        wrap.append(totalCommission);
-
-    } else {
-        
+    let wrap = document.getElementById('resultSum');
+    let commissionSum = parseInt(commission.getAttribute('data-price'));
+    let feeAlreadyPaid = checkGos && checkGos.checked;
+    if (feeAlreadyPaid) {
         document.querySelectorAll('[data-prices]').forEach(element => {
             element.classList.remove('row-price-active');
-        })
+        });
+        commission.classList.add('row-price-active');
+        totalprices = commissionSum;
+        formPrice.value = 0;
+    }
 
-        let comissData = document.querySelector('[data-prices="8"]');
-
-        const comiss = document.createElement("div");
-        comiss.innerHTML = comissData.getAttribute('data-title');  
-        wrap.append(comiss); 
-
-        totalprices = parseInt(commission.getAttribute('data-price'));
-
-    }    
-
-    const totalDivTotal = document.createElement("div");
-    totalDivTotal.innerHTML = 'Итого: ' + '<b class="text-red-1">'+ totalprices +'</b>'+ ' руб.';
-    totalDivTotal.className = 'font-bold text-base mob_l:text-lg text-pretty';
-    wrap.append(totalDivTotal);
-    
+    window.renderFeePaymentNote(wrap, feeAlreadyPaid ? 0 : prices, commissionSum, rows, feeAlreadyPaid);
 }
 
 // Получаем Partial

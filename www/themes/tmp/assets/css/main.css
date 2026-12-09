@@ -4453,10 +4453,6 @@ ul.nav-registration ul{
   height: 15px;
 }
 
-.h-\[16px\]{
-  height: 16px;
-}
-
 .h-\[20px\]{
   height: 20px;
 }
@@ -4577,16 +4573,16 @@ ul.nav-registration ul{
   width: 180px;
 }
 
+.w-\[190px\]{
+  width: 190px;
+}
+
 .w-\[200px\]{
   width: 200px;
 }
 
 .w-\[22px\]{
   width: 22px;
-}
-
-.w-\[25px\]{
-  width: 25px;
 }
 
 .w-\[2px\]{
@@ -4625,6 +4621,10 @@ ul.nav-registration ul{
   width: 60px;
 }
 
+.w-\[95px\]{
+  width: 95px;
+}
+
 .w-\[calc\(50\%-8\%\)\]{
   width: calc(50% - 8%);
 }
@@ -4635,14 +4635,6 @@ ul.nav-registration ul{
 
 .w-full{
   width: 100%;
-}
-
-.w-\[190px\]{
-  width: 190px;
-}
-
-.w-\[95px\]{
-  width: 95px;
 }
 
 .min-w-\[100px\]{
@@ -4681,8 +4673,8 @@ ul.nav-registration ul{
   max-width: 200px;
 }
 
-.max-w-\[230px\]{
-  max-width: 230px;
+.max-w-\[220px\]{
+  max-width: 220px;
 }
 
 .max-w-\[250px\]{
@@ -4709,6 +4701,10 @@ ul.nav-registration ul{
   max-width: 450px;
 }
 
+.max-w-\[480px\]{
+  max-width: 480px;
+}
+
 .max-w-\[500px\]{
   max-width: 500px;
 }
@@ -4733,24 +4729,12 @@ ul.nav-registration ul{
   max-width: 95px;
 }
 
-.max-w-none{
-  max-width: none;
-}
-
-.max-w-\[380px\]{
-  max-width: 380px;
-}
-
-.max-w-\[220px\]{
-  max-width: 220px;
-}
-
-.max-w-\[480px\]{
-  max-width: 480px;
-}
-
 .max-w-full{
   max-width: 100%;
+}
+
+.max-w-none{
+  max-width: none;
 }
 
 .flex-1{
@@ -4771,11 +4755,6 @@ ul.nav-registration ul{
 
 .-translate-x-\[150px\]{
   --tw-translate-x: -150px;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
-.-translate-y-\[100\%\]{
-  --tw-translate-y: -100%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -5173,10 +5152,6 @@ ul.nav-registration ul{
   border-top-width: 1px;
 }
 
-.border-t-2{
-  border-top-width: 2px;
-}
-
 .border-dashed{
   border-style: dashed;
 }
@@ -5367,20 +5342,10 @@ ul.nav-registration ul{
   background-image: url('../images/bg/ub-container.jpg');
 }
 
-.from-\[\#dfdfdf\]{
-  --tw-gradient-from: #dfdfdf var(--tw-gradient-from-position);
-  --tw-gradient-to: rgb(223 223 223 / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
 .from-gray-200{
   --tw-gradient-from: #e5e7eb var(--tw-gradient-from-position);
   --tw-gradient-to: rgb(229 231 235 / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.to-white{
-  --tw-gradient-to: #fff var(--tw-gradient-to-position);
 }
 
 .bg-cover{
@@ -5592,10 +5557,6 @@ ul.nav-registration ul{
   padding-bottom: 1.5rem;
 }
 
-.pb-8{
-  padding-bottom: 2rem;
-}
-
 .pb-9{
   padding-bottom: 2.25rem;
 }
@@ -5708,10 +5669,6 @@ ul.nav-registration ul{
   font-family: Gilroy Regular, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
-.font-manrope{
-  font-family: "Manrope", sans-serif, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
-
 .text-2xl{
   font-size: 1.5rem;
   line-height: 2rem;
@@ -5735,11 +5692,6 @@ ul.nav-registration ul{
 .text-4xl{
   font-size: 2.25rem;
   line-height: 2.5rem;
-}
-
-.text-5xl{
-  font-size: 3rem;
-  line-height: 1;
 }
 
 .text-\[\.5rem\]{
@@ -5773,11 +5725,6 @@ ul.nav-registration ul{
 .text-base{
   font-size: 1rem;
   line-height: 1.5rem;
-}
-
-.text-base\/none{
-  font-size: 1rem;
-  line-height: 1;
 }
 
 .text-lg{
@@ -6960,11 +6907,6 @@ ul.nav-registration ul{
     line-height: 1.75rem;
   }
 
-  .table_l\:text-lg\/none{
-    font-size: 1.125rem;
-    line-height: 1;
-  }
-
   .table_l\:text-sm{
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -7381,12 +7323,4 @@ ul.nav-registration ul{
     font-size: 1.25rem;
     line-height: 1.75rem;
   }
-}
-
-.\[\&\>svg\]\:h-auto>svg{
-  height: auto;
-}
-
-.\[\&\>svg\]\:w-full>svg{
-  width: 100%;
 }
