@@ -244,11 +244,6 @@ window.renderFeePaymentNote = function(wrap, feeSum, commissionSum, feeItems, fe
         });
         if (ul.children.length) wrap.append(ul);
     }
-
-    const pay = document.createElement('div');
-    pay.className = 'pt-1';
-    pay.innerHTML = '<a href="/cabinet/oplata?price=' + commissionSum + '&title=Комиссия%20за%20услугу" class="btn btn-red">Оплатить комиссию</a>';
-    wrap.append(pay);
 };
 
 document.gosCalc = function(data){    

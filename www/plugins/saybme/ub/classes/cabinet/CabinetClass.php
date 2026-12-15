@@ -46,8 +46,18 @@ class CabinetClass {
             return [];
         }
 
-        $path = $theme->getPath() . '/partials/' . $tpl . '.htm';
+        $partialsDir = $theme->getPath() . '/partials';
+        $path = $partialsDir . '/' . $tpl . '.htm';
         $html = is_file($path) ? (string) file_get_contents($path) : '';
+
+        // AJAX-блоки той же формы (formsajax/form_{id}_*.htm)
+        if (preg_match('/form_(\d+)$/', $tpl, $tm)) {
+            $formId = $tm[1];
+            foreach (glob($partialsDir . '/formsajax/form_' . $formId . '_*.htm') ?: [] as $ajaxPath) {
+                $html .= "\n" . (string) file_get_contents($ajaxPath);
+            }
+        }
+
         preg_match_all('/\b((?:ub|in_)[a-f0-9]{32})\b/i', $html, $m);
         $used = array_fill_keys(array_map('strtolower', $m[1] ?? []), true);
 

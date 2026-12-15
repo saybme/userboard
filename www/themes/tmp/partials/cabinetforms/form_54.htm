@@ -105,10 +105,21 @@
                 <div class="pt-4">                                       
                     <div class="grid gap-4">
                         <div class="">
-                            <div class="flex items-center gap-2 font-semibold">
-                                <input type="checkbox" name="representative" onchange="refreshBoxInputs('representativeBox')" id="representative" class="checkbox checkbox-sm rounded-md">
-                                <label for="representative">Состоит на регистрационном учете в ГИБДД</label>
+                            <p class="font-semibold mb-2">Состоит на регистрационном учете в ГИБДД <b class="text-red-1">*</b></p>
+                            <div class="flex gap-1 table_l:gap-2">
+                                {% for key, item in ube36a04d0ce3711fbdebb8b849f37ddfc.values %}
+                                    <div class="flex items-center">
+                                        <input type="radio"
+                                            name="ube36a04d0ce3711fbdebb8b849f37ddfc"
+                                            value="{{ item.id }}"
+                                            id="ube36a04d0ce3711fbdebb8b849f37ddfc_{{ key }}"
+                                            class="radio radio-xs mob_l:radio-sm me-2 flex-none"
+                                            onchange="document.getElementById('representativeBox').classList.toggle('hidden', this.value != '215')">
+                                        <label for="ube36a04d0ce3711fbdebb8b849f37ddfc_{{ key }}" class="text-sm table_l:text-base cursor-pointer">{{ item.title }}</label>
+                                    </div>
+                                {% endfor %}
                             </div>
+                            <div data-validate-for="ube36a04d0ce3711fbdebb8b849f37ddfc" class="error"></div>
                         </div>
                         <div class="hidden" id="representativeBox">
                             <h4 class="text-lg font-bold">Свидетельство о регистрации транспортного средства (СТС) </h4>
@@ -127,7 +138,10 @@
                                 </div>
                                 <div class="">
                                     {% partial 'inputs/text' input=ubbb5bbcc81eec143509c6a24ce1450f02 %}
-                                </div>   
+                                </div>
+                                <div class="">
+                                    {% partial 'inputs/text' input=ub2dc25dd34f90a236e5034fc8d12fdde9 %}
+                                </div>
                             </div>
                         </div>
                     </div>  
@@ -174,10 +188,23 @@
             <div class="alert-box">
                 {{ page.form.description | raw }}
             </div>
-           
-            <div class="">
-                {% partial 'inputs/text' input=ub0e88ee2076a37fadbfdd13f50d6d7f7e %} 
-            </div> 
+
+            <fieldset class="border px-4 py-6 rounded-lg">
+                <legend class="text-2xl font-bold text-blue-4 px-4">Распоряжаться транспортным средством</legend>
+                <div class="grid gap-4">
+                    <div class="">
+                        <p class="font-semibold mb-2">Право передоверия <b class="text-red-1">*</b></p>
+                        {% partial 'inputs/radio' input=ub11b4acf2d05a2d32ae1de30e60738e7c %}
+                    </div>
+                    <div class="">
+                        <p class="font-semibold mb-2">Право продажи <b class="text-red-1">*</b></p>
+                        {% partial 'inputs/radio' input=ub25f86f038c4df23ff5bb2f212d51da04 %}
+                    </div>
+                    <div class="">
+                        {% partial 'inputs/text' input=ub0e88ee2076a37fadbfdd13f50d6d7f7e %}
+                    </div>
+                </div>
+            </fieldset> 
             
         </div>
 
@@ -185,7 +212,7 @@
 
         <div class="mt-4">
             <div class=" flex items-center gap-x-1">
-                <input type="checkbox" id="check_politic" name="check_politic" class="checkbox checkbox-sm me-2 flex-none rounded-sm" checked>
+                <input type="checkbox" id="check_politic" name="check_politic" value="1" class="checkbox checkbox-sm me-2 flex-none rounded-sm" checked>
                 <label for="check_politic" class="leading-none">Я ознакомлен с порядком и условиями подачи заявления в электронном виде, и даю свое согласие на обработку моих персональных данных</label>
             </div>
             <div data-validate-for="check_politic" class="error"></div>   
